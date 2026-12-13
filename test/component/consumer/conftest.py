@@ -32,6 +32,13 @@ def cache_value(name):
     pytest.fail(f"the CMakeCache.txt of the build has no {name}")
 
 
+def toolchain_word():
+    """The toolchain file of the own build, when it names one: it brings the linker and the tools beside the compiler."""
+    text = (build_folder() / "CMakeCache.txt").read_text(encoding="utf-8")
+    found = re.search(r"^CMAKE_TOOLCHAIN_FILE(:[A-Z]+)?=(.+)$", text, re.MULTILINE)
+    return [f"-DCMAKE_TOOLCHAIN_FILE={found.group(2)}"] if found else []
+
+
 def run(arguments, cwd=None):
     done = subprocess.run([str(word) for word in arguments], cwd=cwd, capture_output=True, text=True, timeout=WAIT,
                           check=False)
@@ -52,19 +59,19 @@ def world():
 @given("the consumer is built against an install of this build")
 def consumer_is_built(world, tmp_path):
     prefix = tmp_path / "installed"
-    must(["cmake", "--install", build_folder(), "--prefix", prefix], "installing this build")
+    must([cache_value("CMAKE_COMMAND"), "--install", build_folder(), "--prefix", prefix], "installing this build")
     build = tmp_path / "consumer-build"
-    must(["cmake", "-S", PROGRAM, "-B", build, "-G", "Ninja", f"-DCMAKE_BUILD_TYPE={cache_value('CMAKE_BUILD_TYPE')}",
-          f"-DCMAKE_CXX_COMPILER={cache_value('CMAKE_CXX_COMPILER')}", f"-DCMAKE_PREFIX_PATH={prefix}"],
+    must([cache_value("CMAKE_COMMAND"), "-S", PROGRAM, "-B", build, "-G", "Ninja", f"-DCMAKE_BUILD_TYPE={cache_value('CMAKE_BUILD_TYPE')}",
+          f"-DCMAKE_CXX_COMPILER={cache_value('CMAKE_CXX_COMPILER')}", f"-DCMAKE_PREFIX_PATH={prefix}", *toolchain_word()],
          "configuring the consumer")
-    must(["cmake", "--build", build], "building the consumer")
+    must([cache_value("CMAKE_COMMAND"), "--build", build], "building the consumer")
     world["build"] = build
 
 
 @when("ctest runs the consumer's tests")
 def ctest_runs(world):
-    world["listing"] = must(["ctest", "--test-dir", world["build"], "-N"], "listing the consumer's tests")
-    world["code"], world["output"] = run(["ctest", "--test-dir", world["build"], "--output-on-failure"])
+    world["listing"] = must([cache_value("CMAKE_CTEST_COMMAND"), "--test-dir", world["build"], "-N"], "listing the consumer's tests")
+    world["code"], world["output"] = run([cache_value("CMAKE_CTEST_COMMAND"), "--test-dir", world["build"], "--output-on-failure"])
 
 
 @then(parsers.re(r"ctest names (?P<names>.+)"))
