@@ -1,0 +1,14 @@
+[[requirement]]
+id = "REQ_UNIT_uses_001"
+text = "When a repository above builds its tests with vigine_unit_add_tests against the installed VigineUnitTest, VigineUnitTest shall list every case to ctest by its own name, run it and write the XML results into the test-results folder of that build."
+source = "the lead, 13.12.2026"
+
+[[requirement]]
+id = "REQ_UNIT_uses_002"
+text = "When a test program has a main of its own that calls vigine::unittest::run after its preparations, VigineUnitTest shall run its tests with the preparations done."
+source = "the lead, 13.12.2026"
+
+[[requirement]]
+id = "REQ_UNIT_uses_003"
+text = "When a case of a consumer fails, VigineUnitTest shall name the case in what it writes and end the program with a failure."
+source = "the lead, 13.12.2026"

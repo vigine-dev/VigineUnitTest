@@ -90,7 +90,7 @@ VIGINE_TEST(DeathFamilyDeathTest, ExpectedDeathIsSeen)
     VIGINE_EXPECT_DEATH(
         {
             std::fputs("going down", stderr);
-            std::exit(3);
+            std::_Exit(3);
         },
         "going down");
 }
@@ -100,7 +100,7 @@ VIGINE_TEST(DeathFamilyDeathTest, AssertedDeathIsSeen)
     VIGINE_ASSERT_DEATH(
         {
             std::fputs("gone", stderr);
-            std::exit(4);
+            std::_Exit(4);
         },
         "gone");
 }
