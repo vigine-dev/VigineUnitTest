@@ -1,0 +1,15 @@
+# bugprone-easily-swappable-parameters is off -- the owner's decision of 13.12: clear parameter names instead of wrapped parameters.
+Checks: >
+  -*,
+  bugprone-*,
+  -bugprone-easily-swappable-parameters,
+  concurrency-*,
+  clang-analyzer-core.*,
+  clang-analyzer-cplusplus.*
+WarningsAsErrors: '*'
+HeaderFilterRegex: '.*/(include|src|test)/.*'
+ExcludeHeaderFilterRegex: '.*/(install|external)/.*'
+CheckOptions:
+  # A container asked for more than it can hold, or memory that ran out: nothing in the engine recovers
+  # from these, and std::terminate is what a destructor that meets one should do.
+  bugprone-exception-escape.IgnoredExceptions: 'length_error,bad_array_new_length,bad_alloc'

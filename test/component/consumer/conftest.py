@@ -1,0 +1,98 @@
+"""The steps of the consumer's scenarios: this repository's own build (build/debug, or the folder the environment word
+VIGINEUNITTEST_BUILD_DIR names) is installed into a folder of the scenario, and the consumer in program/ is configured,
+built and run against that install alone, with the compiler and the build type of the own build. Every wait has a limit."""
+import os
+import pathlib
+import re
+import shutil
+import subprocess
+
+import pytest
+from pytest_bdd import given, parsers, then, when
+
+pytest_plugins = ["vigine_teststeps.tags"]
+
+PROGRAM = pathlib.Path(__file__).resolve().parent / "program"
+REPOSITORY = pathlib.Path(__file__).resolve().parents[3]
+WAIT = 900
+
+
+def build_folder():
+    named = os.environ.get("VIGINEUNITTEST_BUILD_DIR")
+    found = pathlib.Path(named) if named else REPOSITORY / "build" / "debug"
+    assert (found / "CMakeCache.txt").is_file(), f"VigineUnitTest is not configured: no {found / 'CMakeCache.txt'}"
+    return found
+
+
+def cache_value(name):
+    for line in (build_folder() / "CMakeCache.txt").read_text(encoding="utf-8").splitlines():
+        found = re.match(rf"{re.escape(name)}(:[A-Z]+)?=(.*)$", line)
+        if found:
+            return found.group(2)
+    pytest.fail(f"the CMakeCache.txt of the build has no {name}")
+
+
+def run(arguments, cwd=None):
+    done = subprocess.run([str(word) for word in arguments], cwd=cwd, capture_output=True, text=True, timeout=WAIT,
+                          check=False)
+    return done.returncode, done.stdout + done.stderr
+
+
+def must(arguments, what):
+    code, output = run(arguments)
+    assert code == 0, f"{what} ended with {code}:\n" + "\n".join(output.splitlines()[-30:])
+    return output
+
+
+@pytest.fixture
+def world():
+    return {}
+
+
+@given("the consumer is built against an install of this build")
+def consumer_is_built(world, tmp_path):
+    prefix = tmp_path / "installed"
+    must(["cmake", "--install", build_folder(), "--prefix", prefix], "installing this build")
+    build = tmp_path / "consumer-build"
+    must(["cmake", "-S", PROGRAM, "-B", build, "-G", "Ninja", f"-DCMAKE_BUILD_TYPE={cache_value('CMAKE_BUILD_TYPE')}",
+          f"-DCMAKE_CXX_COMPILER={cache_value('CMAKE_CXX_COMPILER')}", f"-DCMAKE_PREFIX_PATH={prefix}"],
+         "configuring the consumer")
+    must(["cmake", "--build", build], "building the consumer")
+    world["build"] = build
+
+
+@when("ctest runs the consumer's tests")
+def ctest_runs(world):
+    world["listing"] = must(["ctest", "--test-dir", world["build"], "-N"], "listing the consumer's tests")
+    world["code"], world["output"] = run(["ctest", "--test-dir", world["build"], "--output-on-failure"])
+
+
+@then(parsers.re(r"ctest names (?P<names>.+)"))
+def ctest_names(world, names):
+    for name in re.findall(r'"([^"]+)"', names):
+        assert name in world["listing"], f"ctest does not list {name}:\n{world['listing']}"
+
+
+@then("every test ctest ran has passed")
+def every_test_passed(world):
+    assert world["code"] == 0, world["output"]
+
+
+@then("the XML results lie in the consumer's build folder")
+def xml_results_lie_there(world):
+    folder = world["build"] / "test-results"
+    assert list(folder.rglob("*.xml")), f"no XML results in {folder}"
+
+
+@when("the failing program of the consumer is run")
+def failing_program_is_run(world):
+    found = shutil.which("consumer_failing", path=str(world["build"])) or shutil.which(
+        "consumer_failing.exe", path=str(world["build"]))
+    assert found, f"no program consumer_failing in {world['build']}"
+    world["code"], world["output"] = run([found])
+
+
+@then(parsers.parse('it ends with a failure and names "{name}"'))
+def ends_with_a_failure(world, name):
+    assert world["code"] != 0, f"the failing case passed:\n{world['output']}"
+    assert name in world["output"], f"the failure does not name {name}:\n{world['output']}"

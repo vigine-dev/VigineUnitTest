@@ -16,7 +16,8 @@ constexpr int refusedExitCode = 2;
 // Returns false after printing why when the variable is set but does not name an existing folder.
 bool applyResultsFolder()
 {
-    const char *folderText = std::getenv(resultsFolderVariable);
+    // Read before the first test starts, and nothing in the library writes the environment.
+    const char *folderText = std::getenv(resultsFolderVariable); // NOLINT(concurrency-mt-unsafe)
     if (folderText == nullptr)
     {
         return true;
