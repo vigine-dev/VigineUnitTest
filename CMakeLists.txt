@@ -1,6 +1,9 @@
 cmake_minimum_required(VERSION 3.25)
 
-project(VigineUnitTest VERSION 0.1.0 LANGUAGES CXX)
+include(${CMAKE_CURRENT_LIST_DIR}/cmake/VigineUnitTestVersionFile.cmake)
+vigineunittest_read_version_file(${CMAKE_CURRENT_LIST_DIR}/VERSION)
+project(VigineUnitTest VERSION ${VERSION_FILE_RELEASED} LANGUAGES CXX)
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${CMAKE_CURRENT_LIST_DIR}/VERSION)
 
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
