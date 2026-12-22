@@ -22,3 +22,11 @@ Feature: A repository above writes its tests with our interface
     Given the consumer is built against an install of this build
     When the failing program of the consumer is run
     Then it ends with a failure and names "Consumer.FailsOnPurpose"
+
+  @Req:REQ_UNIT_uses_004 @TC:UNIT_uses_0004
+  Scenario: A consumer's program that needs 8 seconds to list its cases is listed and run
+    Given the consumer with a program that lists its cases for 8 seconds is built against an install of this build
+    When ctest runs the consumer's tests
+    Then ctest names "SlowListing.IsListedAllTheSame"
+    And every test ctest ran has passed
+    And ctest gives every program of the consumer 60 seconds to list its cases

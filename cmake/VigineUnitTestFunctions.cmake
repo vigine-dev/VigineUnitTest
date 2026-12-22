@@ -35,5 +35,6 @@ function(vigine_unit_add_tests target)
     endif()
     gtest_discover_tests(${target}
         DISCOVERY_MODE PRE_TEST
+        DISCOVERY_TIMEOUT 60
         PROPERTIES ENVIRONMENT "VIGINE_UNITTEST_RESULTS=${resultsFolder}" ${extraTestProperties})
 endfunction()

@@ -58,11 +58,21 @@ def world():
 
 @given("the consumer is built against an install of this build")
 def consumer_is_built(world, tmp_path):
+    build_the_consumer(world, tmp_path, [])
+
+
+@given(parsers.parse("the consumer with a program that lists its cases for {seconds:d} seconds is built against an "
+                     "install of this build"))
+def slow_consumer_is_built(world, tmp_path, seconds):
+    build_the_consumer(world, tmp_path, [f"-DCONSUMER_LISTING_SECONDS={seconds}"])
+
+
+def build_the_consumer(world, tmp_path, settings):
     prefix = tmp_path / "installed"
     must([cache_value("CMAKE_COMMAND"), "--install", build_folder(), "--prefix", prefix], "installing this build")
     build = tmp_path / "consumer-build"
     must([cache_value("CMAKE_COMMAND"), "-S", PROGRAM, "-B", build, "-G", "Ninja", f"-DCMAKE_BUILD_TYPE={cache_value('CMAKE_BUILD_TYPE')}",
-          f"-DCMAKE_CXX_COMPILER={cache_value('CMAKE_CXX_COMPILER')}", f"-DCMAKE_PREFIX_PATH={prefix}", *toolchain_word()],
+          f"-DCMAKE_CXX_COMPILER={cache_value('CMAKE_CXX_COMPILER')}", f"-DCMAKE_PREFIX_PATH={prefix}", *toolchain_word(), *settings],
          "configuring the consumer")
     must([cache_value("CMAKE_COMMAND"), "--build", build], "building the consumer")
     world["build"] = build
@@ -89,6 +99,14 @@ def every_test_passed(world):
 def xml_results_lie_there(world):
     folder = world["build"] / "test-results"
     assert list(folder.rglob("*.xml")), f"no XML results in {folder}"
+
+
+@then(parsers.parse("ctest gives every program of the consumer {seconds:d} seconds to list its cases"))
+def listing_has_its_time(world, seconds):
+    given_times = {file.name: re.findall(r"TEST_DISCOVERY_TIMEOUT\s+\[==\[(\d+)\]==\]", file.read_text(encoding="utf-8"))
+                   for file in world["build"].glob("*_include.cmake")}
+    assert given_times, f"no listing of a test program in {world['build']}"
+    assert all(set(times) == {str(seconds)} for times in given_times.values()), given_times
 
 
 @when("the failing program of the consumer is run")

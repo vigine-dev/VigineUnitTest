@@ -12,3 +12,8 @@ source = "the lead, 13.12.2026"
 id = "REQ_UNIT_uses_003"
 text = "When a case of a consumer fails, VigineUnitTest shall name the case in what it writes and end the program with a failure."
 source = "the lead, 13.12.2026"
+
+[[requirement]]
+id = "REQ_UNIT_uses_004"
+text = "When ctest asks a test program made with vigine_unit_add_tests for the list of its cases, VigineUnitTest shall give the program 60 seconds to answer."
+source = "the lead, 22.12.2026: on a loaded machine the listing did not fit into CMake's own 5 seconds, and a run of a repository above stopped with its tests green"
