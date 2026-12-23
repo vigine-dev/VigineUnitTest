@@ -17,3 +17,53 @@ source = "the lead, 13.12.2026"
 id = "REQ_UNIT_uses_004"
 text = "When ctest asks a test program made with vigine_unit_add_tests for the list of its cases, VigineUnitTest shall give the program 60 seconds to answer."
 source = "the lead, 22.12.2026: on a loaded machine the listing did not fit into CMake's own 5 seconds, and a run of a repository above stopped with its tests green"
+
+[[requirement]]
+id = "REQ_UNIT_uses_005"
+text = "When a case asks for a scratch path by a name, VigineUnitTest shall give a path in the temporary folder that keeps the extension of the name and that no other asking gets, in this program or in another one running beside it, and shall create nothing there."
+source = "include/vigine/unittest/unittest.h and src; the owner, 23.12.2026: what a library can do has requirements and component scenarios of its own"
+
+[[requirement]]
+id = "REQ_UNIT_uses_006"
+text = "While a case captures the standard output or the standard error, VigineUnitTest shall keep the words out of what the program writes and shall give the case each stream apart, whole."
+source = "include/vigine/unittest/unittest.h and src; the owner, 23.12.2026: what a library can do has requirements and component scenarios of its own"
+
+[[requirement]]
+id = "REQ_UNIT_uses_007"
+text = "When a running case asks for its name, VigineUnitTest shall give the name it is listed by; outside a case it shall give none."
+source = "include/vigine/unittest/unittest.h and src; the owner, 23.12.2026: what a library can do has requirements and component scenarios of its own"
+
+[[requirement]]
+id = "REQ_UNIT_uses_008"
+text = "When a test program is given a seed on its command line, VigineUnitTest shall give that seed to its cases; without one it shall give a seed of its own."
+source = "include/vigine/unittest/unittest.h and src; the owner, 23.12.2026: what a library can do has requirements and component scenarios of its own"
+
+[[requirement]]
+id = "REQ_UNIT_uses_009"
+text = "When a case says that it cannot be judged here, VigineUnitTest shall end it there, and ctest shall tell it as skipped and count the run as passed."
+source = "include/vigine/unittest/unittest.h and src; the owner, 23.12.2026: what a library can do has requirements and component scenarios of its own"
+
+[[requirement]]
+id = "REQ_UNIT_uses_010"
+text = "When a check of a case does not hold, VigineUnitTest shall fail the case and write the file and the line of the check, go on with the case after an expectation and end the case after an assertion; a check that holds shall write nothing."
+source = "include/vigine/unittest/unittest.h and src; the owner, 23.12.2026: what a library can do has requirements and component scenarios of its own"
+
+[[requirement]]
+id = "REQ_UNIT_uses_011"
+text = "If a case throws, then VigineUnitTest shall fail that case with the words of the exception and run the cases after it."
+source = "include/vigine/unittest/unittest.h and src; the owner, 23.12.2026: what a library can do has requirements and component scenarios of its own"
+
+[[requirement]]
+id = "REQ_UNIT_uses_012"
+text = "When a suite is made from a list or a range of values, VigineUnitTest shall list one case to each value, by the name the suite gives it or by its place."
+source = "include/vigine/unittest/unittest.h and src; the owner, 23.12.2026: what a library can do has requirements and component scenarios of its own"
+
+[[requirement]]
+id = "REQ_UNIT_uses_013"
+text = "While the environment asks googletest for another order, for colours or for the disabled cases, VigineUnitTest shall run the cases in their written order, without colours and without the disabled ones."
+source = "include/vigine/unittest/unittest.h and src; the owner, 23.12.2026: what a library can do has requirements and component scenarios of its own"
+
+[[requirement]]
+id = "REQ_UNIT_uses_014"
+text = "If VIGINE_UNITTEST_RESULTS names no existing folder, then VigineUnitTest shall run no case, say which folder it was given and end with 2."
+source = "include/vigine/unittest/unittest.h and src; the owner, 23.12.2026: what a library can do has requirements and component scenarios of its own"
