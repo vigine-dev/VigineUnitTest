@@ -10,7 +10,7 @@ import subprocess
 import pytest
 from pytest_bdd import given, parsers, then, when
 
-pytest_plugins = ["vigine_teststeps.tags"]
+pytest_plugins = ["vigine_teststeps.tags", "helpersteps"]
 
 PROGRAM = pathlib.Path(__file__).resolve().parent / "program"
 REPOSITORY = pathlib.Path(__file__).resolve().parents[3]
@@ -65,6 +65,16 @@ def consumer_is_built(world, tmp_path):
                      "install of this build"))
 def slow_consumer_is_built(world, tmp_path, seconds):
     build_the_consumer(world, tmp_path, [f"-DCONSUMER_LISTING_SECONDS={seconds}"])
+
+
+@pytest.fixture(scope="session", name="build_the_consumer")
+def the_way_to_build_it():
+    return build_the_consumer
+
+
+@pytest.fixture(scope="session")
+def ctest_of_the_build():
+    return lambda build, words: run([cache_value("CMAKE_CTEST_COMMAND"), "--test-dir", build, *words])
 
 
 def build_the_consumer(world, tmp_path, settings):
