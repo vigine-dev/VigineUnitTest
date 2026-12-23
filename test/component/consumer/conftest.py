@@ -9,6 +9,7 @@ import subprocess
 
 import pytest
 from pytest_bdd import given, parsers, then, when
+from vigine_teststeps.install_steps import install_the_build
 
 pytest_plugins = ["vigine_teststeps.tags", "helpersteps"]
 
@@ -79,7 +80,8 @@ def ctest_of_the_build():
 
 def build_the_consumer(world, tmp_path, settings):
     prefix = tmp_path / "installed"
-    must([cache_value("CMAKE_COMMAND"), "--install", build_folder(), "--prefix", prefix], "installing this build")
+    done = install_the_build(build_folder(), prefix)
+    assert done.returncode == 0, f"installing this build failed:\n{(done.stdout + done.stderr)[-3000:]}"
     build = tmp_path / "consumer-build"
     must([cache_value("CMAKE_COMMAND"), "-S", PROGRAM, "-B", build, "-G", "Ninja", f"-DCMAKE_BUILD_TYPE={cache_value('CMAKE_BUILD_TYPE')}",
           f"-DCMAKE_CXX_COMPILER={cache_value('CMAKE_CXX_COMPILER')}", f"-DCMAKE_PREFIX_PATH={prefix}", *toolchain_word(), *settings],
