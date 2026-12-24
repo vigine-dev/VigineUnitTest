@@ -91,3 +91,19 @@ Feature: A repository above is helped by our interface to write its cases
   Scenario: A folder of results that is not there is said before any case
     When the consumer's program runs with its results asked into a folder that is not there
     Then it ends with 2, names that folder and has run no case
+
+  @Req:REQ_UNIT_uses_015 @TC:UNIT_uses_0017
+  Scenario: Each case of a fixture has a fixture of its own, taken down also when the case fails
+    When the cases of the basket are run, the third of which fails
+    Then each of the 3 cases has written these lines and no other of the basket
+      | a basket is set up       |
+      | the basket holds 3       |
+      | the basket is taken down |
+
+  @Req:REQ_UNIT_uses_016 @TC:UNIT_uses_0018
+  Scenario: A program of cases finds a library that was built into another folder
+    Given the library of the consumer lies in the folder "next-door" of its build
+    When ctest runs "Neighbour.IsFound" of the consumer
+    Then the run has passed, and its case has written "the neighbour says 42"
+    When the program "consumer_neighbour" is started by itself
+    Then the run has passed, and its case has written "the neighbour says 42"

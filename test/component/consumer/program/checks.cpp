@@ -5,6 +5,7 @@
 #include <cstdlib>
 #include <iostream>
 #include <stdexcept>
+#include <vector>
 
 namespace
 {
@@ -93,3 +94,37 @@ VIGINE_TEST(Said, SUCCEED_) { VIGINE_SUCCEED(); }
 VIGINE_TEST(Thrown, IsAFailure) { refuse(true); }
 
 VIGINE_TEST(Thrown, TheNextCaseIsRunAllTheSame) { VIGINE_SUCCEED(); }
+
+namespace
+{
+class Basket : public vigine::unittest::Fixture
+{
+  protected:
+    void SetUp() override
+    {
+        _things.assign(3, 7);
+        std::cout << "a basket is set up\n";
+    }
+
+    void TearDown() override { std::cout << "the basket is taken down\n"; }
+
+    void tellAndAdd()
+    {
+        std::cout << "the basket holds " << _things.size() << "\n";
+        _things.push_back(8);
+    }
+
+  private:
+    std::vector<int> _things;
+};
+} // namespace
+
+VIGINE_TEST_F(Basket, IsFilledByOneCase) { tellAndAdd(); }
+
+VIGINE_TEST_F(Basket, IsFilledByAnother) { tellAndAdd(); }
+
+VIGINE_TEST_F(Basket, IsLeftByAThird)
+{
+    tellAndAdd();
+    VIGINE_FAIL() << "the third gives up";
+}

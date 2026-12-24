@@ -67,3 +67,13 @@ source = "include/vigine/unittest/unittest.h and src; the owner, 23.12.2026: wha
 id = "REQ_UNIT_uses_014"
 text = "If VIGINE_UNITTEST_RESULTS names no existing folder, then VigineUnitTest shall run no case, say which folder it was given and end with 2."
 source = "include/vigine/unittest/unittest.h and src; the owner, 23.12.2026: what a library can do has requirements and component scenarios of its own"
+
+[[requirement]]
+id = "REQ_UNIT_uses_015"
+text = "Each case of a fixture shall get a fixture made for it alone, set up before the case and taken down after it, also when the case fails."
+source = "24.12.2026: an ability of the code no component scenario held; include/vigine/unittest/unittest.h, Fixture and VIGINE_TEST_F"
+
+[[requirement]]
+id = "REQ_UNIT_uses_016"
+text = "When a program of vigine_unit_add_tests uses a library that was built into another folder, the program shall find it both when ctest runs its cases and when it is started by itself."
+source = "24.12.2026: an ability of the code no component scenario held; cmake/VigineUnitTestFunctions.cmake: Windows alone looks for a library beside the program and in PATH"

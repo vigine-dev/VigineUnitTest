@@ -209,3 +209,32 @@ def results_into_nowhere(world, tmp_path):
 @then(parsers.parse("it ends with {code:d}, names that folder and has run no case"))
 def refuses_the_folder(world, code):
     assert world["code"] == code and str(world["missing"]) in world["error"] and "[ RUN" not in world["output"], told(world)
+
+
+@when("the cases of the basket are run, the third of which fails")
+def basket_is_run(world):
+    asked(world, "consumer_checks", ["--gtest_filter=Basket.*"])
+    assert world["code"] == 1 and "the third gives up" in world["output"], told(world)
+
+
+@then(parsers.parse("each of the {count:d} cases has written these lines and no other of the basket"))
+def each_wrote(world, count, datatable):
+    cases = re.findall(r"^\[ RUN +\] Basket\.\S+\n(.*?)^\[ +(?:OK|FAILED) +\]", world["output"], re.MULTILINE | re.DOTALL)
+    wrote = [[line for line in one.splitlines() if "basket" in line] for one in cases]
+    assert wrote == [[row[0] for row in datatable]] * count, told(world)
+
+
+@given(parsers.parse('the library of the consumer lies in the folder "{folder}" of its build'))
+def library_lies_in(world, folder):
+    beside = [file.name for file in (world["build"] / folder).iterdir()] if (world["build"] / folder).is_dir() else []
+    assert any("neighbour" in name for name in beside), f"in {folder} lie {beside}"
+
+
+@when(parsers.parse('the program "{name}" is started by itself'))
+def started_by_itself(world, name):
+    asked(world, name)
+
+
+@then(parsers.parse('the run has passed, and its case has written "{words}"'))
+def passed_and_wrote(world, words):
+    assert world["code"] == 0 and words in world["output"], told(world)
