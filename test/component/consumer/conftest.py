@@ -9,6 +9,7 @@ import subprocess
 
 import pytest
 from pytest_bdd import given, parsers, then, when
+from vigine_teststeps import network
 
 pytest_plugins = ["vigine_teststeps.tags", "helpersteps"]
 
@@ -39,9 +40,9 @@ def toolchain_word():
     return [f"-DCMAKE_TOOLCHAIN_FILE={found.group(2)}"] if found else []
 
 
-def run(arguments, cwd=None):
+def run(arguments, cwd=None, **words):
     done = subprocess.run([str(word) for word in arguments], cwd=cwd, capture_output=True, text=True, timeout=WAIT,
-                          check=False)
+                          check=False, env=network.environment_beside(**words))
     return done.returncode, done.stdout + done.stderr
 
 
@@ -65,6 +66,11 @@ def consumer_is_built(world, tmp_path):
                      "install of this build"))
 def slow_consumer_is_built(world, tmp_path, seconds):
     build_the_consumer(world, tmp_path, [f"-DCONSUMER_LISTING_SECONDS={seconds}"])
+
+
+@given(parsers.parse('the consumer is built with the sanitizer "{sanitizer}" against an install of this build'))
+def sanitized_consumer_is_built(world, tmp_path, sanitizer):
+    build_the_consumer(world, tmp_path, [f"-DVIGINE_SANITIZER={sanitizer}"])
 
 
 @pytest.fixture(scope="session", name="build_the_consumer")
@@ -119,12 +125,26 @@ def listing_has_its_time(world, seconds):
     assert all(set(times) == {str(seconds)} for times in given_times.values()), given_times
 
 
-@when("the failing program of the consumer is run")
-def failing_program_is_run(world):
+def failing_program(world):
     found = shutil.which("consumer_failing", path=str(world["build"])) or shutil.which(
         "consumer_failing.exe", path=str(world["build"]))
     assert found, f"no program consumer_failing in {world['build']}"
-    world["code"], world["output"] = run([found])
+    return found
+
+
+@when("the failing program of the consumer is run")
+def failing_program_is_run(world):
+    world["code"], world["output"] = run([failing_program(world)])
+
+
+@when("the failing program of the consumer is asked for the options of the address sanitizer")
+def sanitizer_is_asked(world):
+    world["code"], world["output"] = run([failing_program(world)], ASAN_OPTIONS="help=1")
+
+
+@then("the address sanitizer of the program lists them")
+def sanitizer_lists_its_options(world):
+    assert "Available flags for AddressSanitizer" in world["output"], f"the program carries none:\n{world['output']}"
 
 
 @then(parsers.parse('it ends with a failure and names "{name}"'))

@@ -77,3 +77,8 @@ source = "24.12.2026: an ability of the code no component scenario held; include
 id = "REQ_UNIT_uses_016"
 text = "When a program of vigine_unit_add_tests uses a library that was built into another folder, the program shall find it both when ctest runs its cases and when it is started by itself."
 source = "24.12.2026: an ability of the code no component scenario held; cmake/VigineUnitTestFunctions.cmake: Windows alone looks for a library beside the program and in PATH"
+
+[[requirement]]
+id = "REQ_UNIT_uses_017"
+text = "When a repository that finds VigineUnitTest calls vigine_apply_quality and is configured with VIGINE_SANITIZER, its own targets shall be compiled and linked with the sanitizer named."
+source = "the lead, 24.12.2026 02:56, the mark of the sanitizer passed over; cmake/VigineSanitizer.cmake of the package: VigineFormat, VigineCrypto and VigineConfig take it from here"

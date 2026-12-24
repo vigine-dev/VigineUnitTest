@@ -10,6 +10,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 include(GNUInstallDirs)
 include(CMakePackageConfigHelpers)
+include(cmake/VigineSanitizer.cmake)
 
 # googletest's options, every one stated:
 #   BUILD_GMOCK ON          the mocking library is part of the interface.
@@ -62,8 +63,12 @@ install(FILES
     ${PROJECT_BINARY_DIR}/VigineUnitTestConfig.cmake
     ${PROJECT_BINARY_DIR}/VigineUnitTestConfigVersion.cmake
     cmake/VigineUnitTestFunctions.cmake
+    cmake/VigineSanitizer.cmake
     DESTINATION ${VIGINE_UNITTEST_PACKAGE_DIR})
 
 include(cmake/VigineUnitTestFunctions.cmake)
 enable_testing()
 add_subdirectory(test)
+
+# Once every target is declared, the tests included.
+vigine_apply_quality(${PROJECT_SOURCE_DIR})

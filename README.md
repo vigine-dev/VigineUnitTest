@@ -19,6 +19,9 @@ them talks to googletest directly.
   `capturedStdout` (beside `captureStderr` and `capturedStderr`), and `vigine::unittest::uniqueTemp(name)`, a path
   under the temporary folder that no other test process shares, with the name's extension kept last.
 - Gives a CMake function, `vigine_unit_add_tests`, that makes the test program and lists its tests to ctest.
+- Gives a CMake function, `vigine_apply_quality`, that puts the checks a build was configured with on every target of a
+  repository's own: `-DVIGINE_SANITIZER=asan|ubsan|asan+ubsan|tsan` and `-DVIGINE_COVERAGE=ON`. A repository calls it
+  last: `vigine_apply_quality(${PROJECT_SOURCE_DIR})`. What lies under `external/` is left as it is.
 
 ## How to use it
 
