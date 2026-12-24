@@ -31,7 +31,7 @@ Feature: A repository above writes its tests with our interface
     And every test ctest ran has passed
     And ctest gives every program of the consumer 60 seconds to list its cases
 
-  @Req:REQ_UNIT_uses_017 @TC:UNIT_uses_0019
+  @Req:REQ_UNIT_uses_017 @TC:UNIT_uses_0019 @DefectOn:windows:llvm-windows-no-address-sanitizer-for-the-debug-runtime
   Scenario: A consumer asked for the address sanitizer carries it
     Given the consumer is built with the sanitizer "asan" against an install of this build
     When the failing program of the consumer is asked for the options of the address sanitizer
