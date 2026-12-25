@@ -60,69 +60,74 @@ run = "ctest --test-dir build/{variant} --output-on-failure --output-junit test-
 why = "A recipe repository runs its tests as a recipe step, so the passport records the run; the JUnit file lands in build/{variant}/test-results."
 
 [[step]]
-id = "scenarios"
-timeout = 14400
-variant = "debug"
-systems = ["macos"]
-tests = true
-run = "failed=; for part in test/component/*/; do test -n \"$(find \"$part\" -name '*.feature')\" || continue; python3 {repo_root}/../VigineTest/python/run_component_tests.py \"$part\" || failed=\"$failed $part\"; done; echo \"red parts:$failed\"; test -z \"$failed\""
-why = "Every part of test/component that holds a feature, run by VigineTest's runner in the environment of the component tests; every part runs, and a red one fails the step and is named."
-
-[[step]]
 id = "test-tsan"
 timeout = 10800
 variant = "debug"
-systems = ["macos"]
-run = "cmake -S {repo_root} -B build/tsan -G Ninja -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_COMPILER={compiler} -DCMAKE_C_COMPILER=$(dirname {compiler})/clang {settings} '-DCMAKE_C_FLAGS=-fsanitize=thread -fno-omit-frame-pointer -g' '-DCMAKE_CXX_FLAGS=-fsanitize=thread -fno-omit-frame-pointer -g' && cmake --build build/tsan -j {jobs:4} && cmake -E env TSAN_OPTIONS=halt_on_error=1:second_deadlock_stack=1 ctest --test-dir build/tsan -j {test_jobs:4} --timeout 2700 --output-on-failure --output-junit test-results/ctest.xml"
-why = "The tests built and run under ThreadSanitizer in a folder of their own: a data race or a lock taken in two orders stops the test that met it."
+systems = ["macos", "linux"]
+run = "{tool:python} {repo_root}/../VigineTest/python/quality.py sanitizer tsan --compiler {compiler} --jobs {jobs:4} --test-jobs {test_jobs:2} -- {settings}"
+why = "The tests built and run under ThreadSanitizer in a folder of their own: a data race or locks taken in two orders stop the test that met them."
 
 [[step]]
 id = "test-asan"
 timeout = 10800
 variant = "debug"
-systems = ["macos"]
-run = "cmake -S {repo_root} -B build/asan -G Ninja -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_COMPILER={compiler} -DCMAKE_C_COMPILER=$(dirname {compiler})/clang {settings} '-DCMAKE_C_FLAGS=-fsanitize=address,undefined -fno-sanitize=function -fno-sanitize-recover=undefined -fno-omit-frame-pointer -g' '-DCMAKE_CXX_FLAGS=-fsanitize=address,undefined -fno-sanitize=function -fno-sanitize-recover=undefined -fno-omit-frame-pointer -g' && cmake --build build/asan -j {jobs:4} && cmake -E env ASAN_OPTIONS=detect_leaks=1:halt_on_error=1:detect_stack_use_after_return=1 UBSAN_OPTIONS=halt_on_error=1:print_stacktrace=1 ctest --test-dir build/asan -j {test_jobs:4} --timeout 2700 --output-on-failure --output-junit test-results/ctest.xml"
-why = "The tests built and run under AddressSanitizer with UndefinedBehaviorSanitizer in a folder of their own, leaks detected too: our compiler's runtime carries LeakSanitizer on macOS."
+systems = ["macos", "linux"]
+run = "{tool:python} {repo_root}/../VigineTest/python/quality.py sanitizer asan+ubsan --leaks --compiler {compiler} --jobs {jobs:4} --test-jobs {test_jobs:2} -- {settings}"
+why = "The tests built and run under AddressSanitizer with UndefinedBehaviorSanitizer in a folder of their own, leaks told too."
 
 [[step]]
-id = "test-ubsan"
+id = "test-ubsan-windows"
 timeout = 10800
 variant = "debug"
-systems = ["macos"]
-run = "cmake -S {repo_root} -B build/ubsan -G Ninja -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_COMPILER={compiler} -DCMAKE_C_COMPILER=$(dirname {compiler})/clang {settings} '-DCMAKE_C_FLAGS=-fsanitize=undefined -fno-sanitize-recover=undefined -fno-omit-frame-pointer -g' '-DCMAKE_CXX_FLAGS=-fsanitize=undefined -fno-sanitize-recover=undefined -fno-omit-frame-pointer -g' && cmake --build build/ubsan -j {jobs:4} && cmake -E env UBSAN_OPTIONS=halt_on_error=1:print_stacktrace=1 ctest --test-dir build/ubsan -j {test_jobs:4} --timeout 2700 --output-on-failure --output-junit test-results/ctest.xml"
-why = "The UndefinedBehaviorSanitizer alone, in a folder of its own: with AddressSanitizer beside it the function check is left out on macOS, here it is kept."
+systems = ["windows"]
+run = "{tool:python} {repo_root}/../VigineTest/python/quality.py sanitizer ubsan --compiler {compiler} --jobs {jobs:4} --test-jobs {test_jobs:2} -- {settings}"
+why = "Behaviour the language does not define stops the test that met it: on Windows by a trap, with no runtime of the sanitizer."
 
 [[step]]
-id = "tidy-mac"
+id = "tidy"
 timeout = 14400
 variant = "debug"
-systems = ["macos"]
-run = "python3 -c \"import json, os; print(chr(10).join(sorted(set(os.path.normpath(entry['file']) for entry in json.load(open('build/debug/compile_commands.json')) if os.path.normpath(entry['file']).startswith(os.getcwd() + '/') and '/build/' not in entry['file'] and '/external/' not in entry['file']))))\" | xargs -P {jobs:4} -n 4 $(dirname {compiler})/clang-tidy -p build/debug --quiet --warnings-as-errors='*'"
-why = "clang-tidy of our compiler over the repository's own sources with the checks of .clang-tidy, every finding an error; the files are those of the debug build's compile commands."
+run = "{tool:python} {repo_root}/../VigineTest/python/quality.py tidy --compiler {compiler} --jobs {jobs:4}"
+why = "clang-tidy of our compiler over the repository's own sources with the checks of .clang-tidy, every finding an error."
 
 [[step]]
-id = "includes-mac"
+id = "includes"
 timeout = 7200
 variant = "debug"
-systems = ["macos"]
-run = "python3 -c \"import json, os; print(chr(10).join(sorted(set(os.path.normpath(entry['file']) for entry in json.load(open('build/debug/compile_commands.json')) if os.path.normpath(entry['file']).startswith(os.getcwd() + '/') and '/build/' not in entry['file'] and '/external/' not in entry['file']))))\" | xargs -P {jobs:4} -n 1 sh -c 'found=$(\"$0\" -p build/debug --disable-insert --print=changes \"$1\") || exit 255; test -z \"$found\" || printf \"%s\\n\" \"$found\" | sed \"s|^|$1: |\"' \"$(dirname {compiler})/clang-include-cleaner\" > build/debug/includes.txt && cat build/debug/includes.txt && test ! -s build/debug/includes.txt"
-why = "clang-include-cleaner of our compiler over the same sources: an include nothing uses fails the step and is named in build/debug/includes.txt. Missing includes are not asked for: it would ask for googletest's own headers behind our test interface."
+run = "{tool:python} {repo_root}/../VigineTest/python/quality.py includes --compiler {compiler} --jobs {jobs:4}"
+why = "clang-include-cleaner of our compiler over the same sources: an include nothing in the file uses fails the step and is named."
 
 [[step]]
 id = "coverage"
 timeout = 14400
 variant = "debug"
-systems = ["macos"]
-run = "cmake -S {repo_root} -B build/coverage -G Ninja -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_COMPILER={compiler} -DCMAKE_C_COMPILER=$(dirname {compiler})/clang {settings} '-DCMAKE_C_FLAGS=-fprofile-instr-generate -fcoverage-mapping' '-DCMAKE_CXX_FLAGS=-fprofile-instr-generate -fcoverage-mapping' && cmake --build build/coverage -j {jobs:4} && cmake -E rm -rf build/coverage/profiles && (cmake -E env LLVM_PROFILE_FILE={repo_root}/build/coverage/profiles/%p-%m.profraw ctest --test-dir build/coverage -LE component -j {test_jobs:4} --timeout 2700 --output-on-failure --output-junit test-results/ctest.xml || true) && $(dirname {compiler})/llvm-profdata merge -sparse build/coverage/profiles -o build/coverage/tests.profdata && objects=$(find build/coverage -path '*/CMakeFiles' -prune -o -type f \\( -perm -u+x -o -name '*.dylib' \\) -print | while read -r object; do $(dirname {compiler})/llvm-objdump --section-headers \"$object\" 2>/dev/null | grep -q llvm_covmap && printf -- '-object %s ' \"$object\" || true; done) && $(dirname {compiler})/llvm-cov report $objects -instr-profile build/coverage/tests.profdata -ignore-filename-regex='(/build/|/install/|/external/|/test/)' > build/coverage/report.txt && cat build/coverage/report.txt && python3 -c \"import re, sys; total = [line for line in open('build/coverage/report.txt') if line.startswith('TOTAL')][0]; covered = float(re.findall('([0-9.]+)%', total)[2]); print('line coverage of the unit tests:', covered, 'percent, the floor is 80'); sys.exit(covered < 80)\""
-why = "Line coverage of the repository's own sources by its unit tests, in build/coverage/report.txt: under 80 percent the step fails. The component label is left out of the run; a failed test fails nothing here, the test step does."
+run = "{tool:python} {repo_root}/../VigineTest/python/quality.py coverage --threshold 80 --compiler {compiler} --jobs {jobs:4} --test-jobs {test_jobs:2} -- {settings}"
+why = "The lines of the repository's own sources its unit tests run, in build/coverage/report.txt: under 80 percent the step fails."
 
 [[step]]
 id = "python-check"
 timeout = 1800
 variant = "debug"
-systems = ["macos"]
-run = "python3 -W error -m compileall -q test && ruff check --extend-exclude external && PY=$(python3 -c \"import sys; sys.path.insert(0, '{repo_root}/../VigineTest/python'); import run_component_tests; print(run_component_tests.environment())\") && export MYPYPATH={repo_root}/../VigineTest/python && for part in test/component/*/; do test -z \"$(find \"$part\" -name '*.py')\" || mypy --python-executable \"$PY\" \"$part\" || exit 1; done"
-why = "The repository's python compiled whole with every warning an error, then ruff and mypy against the libraries of the component tests' environment; each folder of component tests is checked apart, as each has its own conftest."
+run = "{tool:python} {repo_root}/../VigineTest/python/quality.py python --types \"test/component/*\""
+why = "The repository's python compiled with every warning an error, then ruff and mypy, each folder of scenarios apart."
+
+[[step]]
+id = "scenarios"
+timeout = 14400
+variant = "debug"
+tests = true
+run = "{tool:python} {repo_root}/../VigineTest/python/run_component_tests.py test/component --all --results build/debug/test-results --install {install}"
+why = "Every part of test/component that holds a feature, one after another, against what this repository has just built; the list of each part lies in build/debug/test-results, where the check of a build reads it."
+
+[[not_possible]]
+kind = "tsan"
+systems = ["windows"]
+why = "The compiler has no ThreadSanitizer for Windows."
+
+[[not_possible]]
+kind = "asan"
+systems = ["windows"]
+why = "Over the installed debug build AddressSanitizer of clang-cl does not build: a unit test ends at the link with «undefined symbol: __declspec(dllimport) _CrtSetDbgFlag», a program over the engine at the compile with «invalid argument '-MDd' not allowed with '-fsanitize=address'»."
 
 [[rule]]
 text = "googletest is built only here; the repositories that test with our interface find it through the installed package."
