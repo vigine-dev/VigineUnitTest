@@ -1,10 +1,9 @@
 #pragma once
 
-#include <gtest/gtest.h>
-
 #include <chrono>
 #include <cstddef>
 #include <filesystem>
+#include <gtest/gtest.h>
 #include <mutex>
 #include <random>
 #include <string>
@@ -45,76 +44,89 @@ inline void captureStdout() { ::testing::internal::CaptureStdout(); }
 
 inline std::string capturedStdout() { return ::testing::internal::GetCapturedStdout(); }
 
-namespace detail {
+namespace detail
+{
 // The scratch paths a program was given; what was made at them goes when the
 // keeper does.
-class ScratchPaths {
-public:
-  ScratchPaths() = default;
-  ScratchPaths(const ScratchPaths &) = delete;
-  ScratchPaths &operator=(const ScratchPaths &) = delete;
-  ScratchPaths(ScratchPaths &&) = delete;
-  ScratchPaths &operator=(ScratchPaths &&) = delete;
+class ScratchPaths
+{
+  public:
+    ScratchPaths()                                = default;
+    ScratchPaths(const ScratchPaths &)            = delete;
+    ScratchPaths &operator=(const ScratchPaths &) = delete;
+    ScratchPaths(ScratchPaths &&)                 = delete;
+    ScratchPaths &operator=(ScratchPaths &&)      = delete;
 
-  ~ScratchPaths() {
-    // A child that was forked from the program holds a copy of the list; the
-    // paths are the parent's to remove.
-    if (!inTheProgramThatAsked()) {
-      return;
+    ~ScratchPaths()
+    {
+        // A child that was forked from the program holds a copy of the list; the
+        // paths are the parent's to remove.
+        if (!inTheProgramThatAsked())
+        {
+            return;
+        }
+        for (const std::filesystem::path &given : _given)
+        {
+            removeWhatWasMade(given);
+        }
     }
-    for (const std::filesystem::path &given : _given) {
-      removeWhatWasMade(given);
+
+    void note(const std::filesystem::path &given)
+    {
+        const std::lock_guard<std::mutex> lock(_mutex);
+        _given.push_back(given);
     }
-  }
 
-  void note(const std::filesystem::path &given) {
-    const std::lock_guard<std::mutex> lock(_mutex);
-    _given.push_back(given);
-  }
-
-private:
-  [[nodiscard]] bool inTheProgramThatAsked() const {
+  private:
+    [[nodiscard]] bool inTheProgramThatAsked() const
+    {
 #ifdef _WIN32
-    return true;
+        return true;
 #else
-    return ::getpid() == _asker;
+        return ::getpid() == _asker;
 #endif
-  }
-
-  // Only a real folder is walked into: a link or a junction goes itself and
-  // what it points at stays.
-  static void removeWhatWasMade(const std::filesystem::path &made) {
-    std::error_code failure;
-    const std::filesystem::file_type kind =
-        std::filesystem::symlink_status(made, failure).type();
-    if (kind == std::filesystem::file_type::directory) {
-      std::vector<std::filesystem::path> inside;
-      for (std::filesystem::directory_iterator entry(made, failure), last;
-           !failure && entry != last; entry.increment(failure)) {
-        inside.push_back(entry->path());
-      }
-      for (const std::filesystem::path &one : inside) {
-        removeWhatWasMade(one);
-      }
     }
-    if (kind == std::filesystem::file_type::directory ||
-        kind == std::filesystem::file_type::regular) {
-      std::filesystem::permissions(made, std::filesystem::perms::owner_all,
-                                   std::filesystem::perm_options::add, failure);
-    }
-    std::filesystem::remove(made, failure);
-  }
 
-  std::mutex _mutex;
-  std::vector<std::filesystem::path> _given;
+    // Only a real folder is walked into: a link or a junction goes itself and
+    // what it points at stays.
+    static void removeWhatWasMade(const std::filesystem::path &made)
+    {
+        std::error_code failure;
+        const std::filesystem::file_type kind =
+            std::filesystem::symlink_status(made, failure).type();
+        if (kind == std::filesystem::file_type::directory)
+        {
+            std::vector<std::filesystem::path> inside;
+            for (std::filesystem::directory_iterator entry(made, failure), last;
+                 !failure && entry != last; entry.increment(failure))
+            {
+                inside.push_back(entry->path());
+            }
+            for (const std::filesystem::path &one : inside)
+            {
+                removeWhatWasMade(one);
+            }
+        }
+        if (kind == std::filesystem::file_type::directory ||
+            kind == std::filesystem::file_type::regular)
+        {
+            std::filesystem::permissions(made, std::filesystem::perms::owner_all,
+                                         std::filesystem::perm_options::add, failure);
+        }
+        std::filesystem::remove(made, failure);
+    }
+
+    std::mutex _mutex;
+    std::vector<std::filesystem::path> _given;
 #ifndef _WIN32
-  pid_t _asker{::getpid()};
+    pid_t _asker{::getpid()};
 #endif
 };
 
-inline ScratchPaths &scratchPaths() {
-  static ScratchPaths held;
-  return held;
+inline ScratchPaths &scratchPaths()
+{
+    static ScratchPaths held;
+    return held;
 }
 } // namespace detail
 
@@ -131,8 +143,7 @@ inline ScratchPaths &scratchPaths() {
     const bool hasExtension   = dot != std::string::npos && dot != 0;
     const std::string stem    = hasExtension ? name.substr(0, dot) : name;
     const std::string ending  = hasExtension ? name.substr(dot) : std::string{};
-    std::filesystem::path given =
-        std::filesystem::temp_directory_path() / (stem + unique + ending);
+    std::filesystem::path given = std::filesystem::temp_directory_path() / (stem + unique + ending);
     detail::scratchPaths().note(given);
     return given;
 }

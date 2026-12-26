@@ -19,29 +19,38 @@ VIGINE_TEST(Scratch, IsTold)
 
 // A file, a folder with a file that may not be written, and a folder with a
 // link to the folder the scenario keeps.
-VIGINE_TEST(Scratch, IsFilled) {
-  const std::filesystem::path file = vigine::unittest::uniqueTemp("store.json");
-  const std::filesystem::path folder = vigine::unittest::uniqueTemp("shelf");
-  const std::filesystem::path linked = vigine::unittest::uniqueTemp("linked");
-  std::ofstream(file) << "{}";
-  std::filesystem::create_directories(folder / "inside");
-  std::ofstream(folder / "inside" / "locked.txt") << "locked";
-  std::filesystem::permissions(folder / "inside" / "locked.txt",
-                               std::filesystem::perms::owner_read);
-  std::filesystem::create_directories(linked);
-  const char *kept =
-      std::getenv("CONSUMER_KEPT"); // NOLINT(concurrency-mt-unsafe)
-  std::error_code refused;
-  if (kept != nullptr) {
-    // Where the system lets neither a link nor a junction be made the folder
-    // stays plain.
-    std::filesystem::create_directory_symlink(kept, linked / "to-kept",
-                                              refused);
-  }
-  const int filled = static_cast<int>(std::filesystem::exists(file)) +
-                     static_cast<int>(std::filesystem::exists(folder)) +
-                     static_cast<int>(std::filesystem::exists(linked));
-  std::cout << "filled " << filled << "\n";
+VIGINE_TEST(Scratch, IsFilled)
+{
+    const std::filesystem::path file   = vigine::unittest::uniqueTemp("store.json");
+    const std::filesystem::path folder = vigine::unittest::uniqueTemp("shelf");
+    const std::filesystem::path linked = vigine::unittest::uniqueTemp("linked");
+    std::ofstream(file) << "{}";
+    std::filesystem::create_directories(folder / "inside");
+    std::ofstream(folder / "inside" / "locked.txt") << "locked";
+    std::filesystem::permissions(folder / "inside" / "locked.txt",
+                                 std::filesystem::perms::owner_read);
+    std::filesystem::create_directories(linked);
+    const char *kept = std::getenv("CONSUMER_KEPT"); // NOLINT(concurrency-mt-unsafe)
+    std::error_code refused;
+    if (kept != nullptr)
+    {
+        // Where the system lets neither a link nor a junction be made the folder
+        // stays plain.
+        std::filesystem::create_directory_symlink(kept, linked / "to-kept", refused);
+#ifdef _WIN32
+        if (refused)
+        {
+            // Windows gives a plain user no link, and a junction needs no right: the folder kept is reached by one.
+            const std::string order =
+                "cmd /c mklink /J \"" + (linked / "to-kept").string() + "\" \"" + kept + "\" >nul";
+            std::system(order.c_str()); // NOLINT(concurrency-mt-unsafe,cert-env33-c)
+        }
+#endif
+    }
+    const int filled = static_cast<int>(std::filesystem::exists(file)) +
+                       static_cast<int>(std::filesystem::exists(folder)) +
+                       static_cast<int>(std::filesystem::exists(linked));
+    std::cout << "filled " << filled << "\n";
 }
 
 // The captured words are never written as they are, so the scenario can tell them from words that slipped out.
