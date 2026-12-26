@@ -34,7 +34,7 @@ foreach(googletestTarget gtest gmock)
         "$<BUILD_INTERFACE:${PROJECT_SOURCE_DIR}/external/googletest/googletest/include;${PROJECT_SOURCE_DIR}/external/googletest/googlemock/include>;$<INSTALL_INTERFACE:${VIGINE_UNITTEST_THIRDPARTY_DIR}>")
 endforeach()
 
-add_library(vigine_unittest STATIC src/unittestrun.cpp src/unittestmain.cpp)
+add_library(vigine_unittest STATIC src/unittestrun.cpp src/unittestmain.cpp src/scratchpaths.cpp)
 add_library(vigine::unittest ALIAS vigine_unittest)
 set_target_properties(vigine_unittest PROPERTIES EXPORT_NAME unittest)
 target_include_directories(vigine_unittest PUBLIC

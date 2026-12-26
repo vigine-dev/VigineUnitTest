@@ -51,6 +51,10 @@ VIGINE_TEST(Scratch, IsFilled)
                        static_cast<int>(std::filesystem::exists(folder)) +
                        static_cast<int>(std::filesystem::exists(linked));
     std::cout << "filled " << filled << "\n";
+    if (std::filesystem::exists(linked / "to-kept" / "file.txt"))
+    {
+        std::cout << "the kept folder is reached\n";
+    }
 }
 
 // The captured words are never written as they are, so the scenario can tell them from words that slipped out.

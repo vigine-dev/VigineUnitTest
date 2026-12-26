@@ -1,5 +1,6 @@
 #include <vigine/unittest/unittest.h>
 
+#include <cstdlib>
 #include <filesystem>
 #include <fstream>
 #include <iostream>
@@ -29,6 +30,26 @@ VIGINE_TEST(Helpers, UniqueTempKeepsTheExtensionLast)
     VIGINE_EXPECT_EQ(0U, path.filename().string().rfind("store_", 0));
 }
 
+namespace
+{
+// A link where the system gives one, a junction where Windows gives a plain user none; true when
+// the folder is reached.
+bool linkedTo(const std::filesystem::path &target, const std::filesystem::path &link)
+{
+    std::error_code refused;
+    std::filesystem::create_directory_symlink(target, link, refused);
+#ifdef _WIN32
+    if (refused)
+    {
+        const std::string order =
+            "cmd /c mklink /J \"" + link.string() + "\" \"" + target.string() + "\" >nul";
+        std::system(order.c_str()); // NOLINT(concurrency-mt-unsafe,cert-env33-c)
+    }
+#endif
+    return std::filesystem::exists(link / "file.txt");
+}
+} // namespace
+
 VIGINE_TEST(Helpers, WhatWasMadeAtAScratchPathGoesWithItsKeeper)
 {
     const std::filesystem::path folder = vigine::unittest::uniqueTemp("made");
@@ -48,8 +69,7 @@ VIGINE_TEST(Helpers, ALinkAtAScratchPathGoesAndWhatItPointsAtStays)
     std::filesystem::create_directories(kept);
     std::ofstream(kept / "file.txt") << "kept";
     std::filesystem::create_directories(folder);
-    std::error_code refused;
-    std::filesystem::create_directory_symlink(kept, folder / "to-kept", refused);
+    VIGINE_ASSERT_TRUE(linkedTo(kept, folder / "to-kept"));
     {
         vigine::unittest::detail::ScratchPaths keeper;
         keeper.note(folder);

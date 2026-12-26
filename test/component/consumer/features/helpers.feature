@@ -113,5 +113,6 @@ Feature: A repository above is helped by our interface to write its cases
     Given a folder "kept" with a file beside the temporary folder
     When in a temporary folder of its own the consumer runs its case "Scratch.IsFilled"
     Then the program has written "filled 3"
+    And the program has written "the kept folder is reached"
     And the temporary folder is empty
     And the folder "kept" still holds its file
