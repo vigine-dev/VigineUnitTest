@@ -3,14 +3,44 @@
 #include <vigine/unittest/main.h>
 #include <vigine/unittest/unittest.h>
 
+#include <cstdlib>
+#include <filesystem>
+#include <fstream>
 #include <iostream>
 #include <string>
+#include <system_error>
 
 VIGINE_TEST(Scratch, IsTold)
 {
     for (int turn = 0; turn < 2; ++turn)
         std::cout << "scratch " << vigine::unittest::uniqueTemp("store.json").generic_string() << "\n";
     std::cout << "scratch without an extension " << vigine::unittest::uniqueTemp("store").generic_string() << "\n";
+}
+
+// A file, a folder with a file that may not be written, and a folder with a
+// link to the folder the scenario keeps.
+VIGINE_TEST(Scratch, IsFilled) {
+  const std::filesystem::path file = vigine::unittest::uniqueTemp("store.json");
+  const std::filesystem::path folder = vigine::unittest::uniqueTemp("shelf");
+  const std::filesystem::path linked = vigine::unittest::uniqueTemp("linked");
+  std::ofstream(file) << "{}";
+  std::filesystem::create_directories(folder / "inside");
+  std::ofstream(folder / "inside" / "locked.txt") << "locked";
+  std::filesystem::permissions(folder / "inside" / "locked.txt",
+                               std::filesystem::perms::owner_read);
+  std::filesystem::create_directories(linked);
+  const char *kept =
+      std::getenv("CONSUMER_KEPT"); // NOLINT(concurrency-mt-unsafe)
+  std::error_code refused;
+  if (kept != nullptr) {
+    // Where the system lets no link be made the folder stays plain.
+    std::filesystem::create_directory_symlink(kept, linked / "to-kept",
+                                              refused);
+  }
+  const int filled = static_cast<int>(std::filesystem::exists(file)) +
+                     static_cast<int>(std::filesystem::exists(folder)) +
+                     static_cast<int>(std::filesystem::exists(linked));
+  std::cout << "filled " << filled << "\n";
 }
 
 // The captured words are never written as they are, so the scenario can tell them from words that slipped out.

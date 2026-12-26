@@ -107,3 +107,11 @@ Feature: A repository above is helped by our interface to write its cases
     Then the run has passed, and its case has written "the neighbour says 42"
     When the program "consumer_neighbour" is started by itself
     Then the run has passed, and its case has written "the neighbour says 42"
+
+  @Req:REQ_UNIT_uses_018 @TC:UNIT_uses_0021
+  Scenario: What a case made at its scratch paths is gone when its program ends
+    Given a folder "kept" with a file beside the temporary folder
+    When in a temporary folder of its own the consumer runs its case "Scratch.IsFilled"
+    Then the program has written "filled 3"
+    And the temporary folder is empty
+    And the folder "kept" still holds its file

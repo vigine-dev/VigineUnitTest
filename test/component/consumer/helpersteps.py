@@ -238,3 +238,24 @@ def started_by_itself(world, name):
 @then(parsers.parse('the run has passed, and its case has written "{words}"'))
 def passed_and_wrote(world, words):
     assert world["code"] == 0 and words in world["output"], told(world)
+
+
+@given(parsers.parse('a folder "{name}" with a file beside the temporary folder'))
+def folder_beside(world, tmp_path, name):
+    world["kept"] = tmp_path / name
+    world["kept"].mkdir()
+    (world["kept"] / "file.txt").write_text("kept", encoding="utf-8")
+
+
+@when(parsers.parse('in a temporary folder of its own the consumer runs its case "{name}"'))
+def case_in_its_own_temporary_folder(world, tmp_path, name):
+    world["scratch"] = tmp_path / "scratch"
+    world["scratch"].mkdir()
+    here = {key: str(world["scratch"]) for key in ("TMPDIR", "TMP", "TEMP")}
+    asked(world, "consumer_helpers", [f"--gtest_filter={name}"], CONSUMER_KEPT=str(world["kept"]), **here)
+    assert world["code"] == 0, told(world)
+
+
+@then(parsers.parse('the folder "{name}" still holds its file'))
+def folder_beside_holds_its_file(world, name):
+    assert (world["kept"] / "file.txt").read_text(encoding="utf-8") == "kept", name

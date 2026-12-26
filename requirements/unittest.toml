@@ -82,3 +82,8 @@ source = "24.12.2026: an ability of the code no component scenario held; cmake/V
 id = "REQ_UNIT_uses_017"
 text = "When a repository that finds VigineUnitTest calls vigine_apply_quality and is configured with VIGINE_SANITIZER, its own targets shall be compiled and linked with the sanitizer named."
 source = "the lead, 24.12.2026 02:56, the mark of the sanitizer passed over; cmake/VigineSanitizer.cmake of the package: VigineFormat, VigineCrypto and VigineConfig take it from here"
+
+[[requirement]]
+id = "REQ_UNIT_uses_018"
+text = "When a test program ends, VigineUnitTest shall remove what was made at every scratch path it gave out in that program, and shall leave what a link made there points at."
+source = "the lead, 27.12.2026: the unit cases of the repositories above asked scratch paths and left what they made there -- 81 entries in Ubuntu's temporary folder after one coverage run of the build line; a case shall leave nothing behind, and the one place every case passes is this library"
