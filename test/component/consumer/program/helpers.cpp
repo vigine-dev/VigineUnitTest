@@ -33,7 +33,8 @@ VIGINE_TEST(Scratch, IsFilled) {
       std::getenv("CONSUMER_KEPT"); // NOLINT(concurrency-mt-unsafe)
   std::error_code refused;
   if (kept != nullptr) {
-    // Where the system lets no link be made the folder stays plain.
+    // Where the system lets neither a link nor a junction be made the folder
+    // stays plain.
     std::filesystem::create_directory_symlink(kept, linked / "to-kept",
                                               refused);
   }
