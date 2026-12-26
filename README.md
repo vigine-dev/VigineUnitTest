@@ -17,7 +17,8 @@ them talks to googletest directly.
   results into the folder named by `VIGINE_UNITTEST_RESULTS`).
 - Gives the helpers every repository's tests used to copy: `vigine::unittest::captureStdout` and
   `capturedStdout` (beside `captureStderr` and `capturedStderr`), and `vigine::unittest::uniqueTemp(name)`, a path
-  under the temporary folder that no other test process shares, with the name's extension kept last.
+  under the temporary folder that no other test process shares, with the name's extension kept last. What a case makes
+  at such a path is removed when its program ends; a link made there goes and what it points at stays.
 - Gives a CMake function, `vigine_unit_add_tests`, that makes the test program and lists its tests to ctest.
 - Gives a CMake function, `vigine_apply_quality`, that puts the checks a build was configured with on every target of a
   repository's own: `-DVIGINE_SANITIZER=asan|ubsan|asan+ubsan|tsan` and `-DVIGINE_COVERAGE=ON`. A repository calls it
