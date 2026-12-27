@@ -68,7 +68,9 @@ def slow_consumer_is_built(world, tmp_path, seconds):
     build_the_consumer(world, tmp_path, [f"-DCONSUMER_LISTING_SECONDS={seconds}"])
 
 
-@given(parsers.parse('the consumer is built with the sanitizer "{sanitizer}" against an install of this build'))
+# A step of the scenario's own, not a Given: the build with the sanitizer is what the scenario is about, and a known
+# defect of that build shows there.
+@when(parsers.parse('the consumer is built with the sanitizer "{sanitizer}" against an install of this build'))
 def sanitized_consumer_is_built(world, tmp_path, sanitizer):
     build_the_consumer(world, tmp_path, [f"-DVIGINE_SANITIZER={sanitizer}"])
 
