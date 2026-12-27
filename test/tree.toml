@@ -1,0 +1,94 @@
+# The tree of this repository's unit tests (docs/test-tree.md in VigineTest).
+# A change of a build file touches every group; a group's own paths are its area and the test files of its suites.
+
+[[group]]
+name = "unit/unittest/checks"
+runs = "program"
+where = "test/vigine_unittest_selftests"
+filter = "AssertFamily.*:CompareFamily.*:ExpectFamily.*"
+touched_by = [
+    "include/vigine/unittest/unittest.h",
+    "src/unittestrun.cpp",
+    "test/macros_assert.cpp",
+    "test/macros_compare.cpp",
+    "test/macros_expect.cpp",
+    "CMakeLists.txt",
+    "cmake",
+    "vigine.build.toml",
+    "test/CMakeLists.txt",
+]
+
+[[group]]
+name = "unit/unittest/running"
+runs = "program"
+where = "test/vigine_unittest_selftests"
+filter = "DeathFamilyDeathTest.*:NoFatalFamily.*:ResultFamily.*:RunFamily.*:SkipFamily.*"
+touched_by = [
+    "include/vigine/unittest/unittest.h",
+    "src/unittestrun.cpp",
+    "test/macros_param.cpp",
+    "CMakeLists.txt",
+    "cmake",
+    "vigine.build.toml",
+    "test/CMakeLists.txt",
+]
+
+[[group]]
+name = "unit/unittest/fixtures"
+runs = "program"
+where = "test/vigine_unittest_selftests"
+filter = "NumberListFixture.*:*/DoublingCase.*"
+touched_by = [
+    "include/vigine/unittest/unittest.h",
+    "src/unittestrun.cpp",
+    "test/fixture.cpp",
+    "test/macros_param.cpp",
+    "CMakeLists.txt",
+    "cmake",
+    "vigine.build.toml",
+    "test/CMakeLists.txt",
+]
+
+[[group]]
+name = "unit/unittest/helpers"
+runs = "program"
+where = "test/vigine_unittest_selftests"
+filter = "Helpers.*"
+touched_by = [
+    "include/vigine/unittest/unittest.h",
+    "src/unittestrun.cpp",
+    "src/scratchpaths.cpp",
+    "test/helpers.cpp",
+    "CMakeLists.txt",
+    "cmake",
+    "vigine.build.toml",
+    "test/CMakeLists.txt",
+]
+
+[[group]]
+name = "unit/unittest/entry"
+runs = "program"
+where = "test/vigine_unittest_own_main"
+filter = "OwnMain.*"
+touched_by = [
+    "include/vigine/unittest/main.h",
+    "src/unittestmain.cpp",
+    "test/own_main.cpp",
+    "CMakeLists.txt",
+    "cmake",
+    "vigine.build.toml",
+    "test/CMakeLists.txt",
+]
+
+[[group]]
+name = "unit/unittest/libraries"
+runs = "program"
+where = "test/dll_path_case/vigine_dllpath_case"
+filter = "DllPathCase.*"
+touched_by = [
+    "test/dll_path_case",
+    "CMakeLists.txt",
+    "cmake",
+    "vigine.build.toml",
+    "test/CMakeLists.txt",
+]
