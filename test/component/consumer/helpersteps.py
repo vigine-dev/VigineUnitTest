@@ -46,7 +46,7 @@ def programs_ask_for_paths(world, tmp_path, count):
     world["scratch"].mkdir()
     here = {name: str(world["scratch"]) for name in ("TMPDIR", "TMP", "TEMP")}
     running = [subprocess.Popen([program(world, "consumer_helpers"), "--gtest_filter=Scratch.IsTold"],
-                                stdout=subprocess.PIPE, text=True, encoding="utf-8", env={**os.environ, **here})
+                                stdout=subprocess.PIPE, text=True, encoding="utf-8", env=network.environment_beside(**here))
                for _ in range(count)]
     world["output"] = "".join(one.communicate(timeout=WAIT)[0] for one in running)
     world["paths"] = re.findall(r"^scratch (?:without an extension )?(/.+|[A-Za-z]:.+)$", world["output"], re.MULTILINE)
