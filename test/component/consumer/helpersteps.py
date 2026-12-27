@@ -6,6 +6,7 @@ import subprocess
 
 import pytest
 from pytest_bdd import given, parsers, then, when
+from vigine_teststeps import network
 
 WAIT = 300
 CHECKS = "checks.cpp"
@@ -31,7 +32,7 @@ def program(world, name):
 
 def asked(world, name, words=(), **environment):
     done = subprocess.run([program(world, name), *words], capture_output=True, text=True, encoding="utf-8",
-                          timeout=WAIT, check=False, env={**os.environ, **environment})
+                          timeout=WAIT, check=False, env=network.environment_beside(**environment))
     world["code"], world["output"], world["error"] = done.returncode, done.stdout, done.stderr
 
 
