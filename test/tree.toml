@@ -1,5 +1,5 @@
-# The tree of this repository's unit tests (docs/test-tree.md in VigineTest).
-# A change of a build file touches every group; a group's own paths are its area and the test files of its suites.
+# The tree of this repository's tests (docs/test-tree.md in VigineTest).
+# A change of a build file touches every unit group; a group's own paths are its area and the test files of its suites.
 
 [[group]]
 name = "unit/unittest/checks"
@@ -92,3 +92,24 @@ touched_by = [
     "vigine.build.toml",
     "test/CMakeLists.txt",
 ]
+
+# The groups of the component scenarios. Each claims the files its scenarios read under test/component and no source: a
+# source is for the unit groups to claim, so that one they miss is seen as missed.
+
+[[group]]
+name = "component/consumer"
+runs = "features"
+where = "test/component/consumer"
+touched_by = ["test/component/consumer"]
+
+[[group]]
+name = "component/libversion"
+runs = "features"
+where = "test/component/libversion"
+touched_by = ["test/component/libversion"]
+
+[[group]]
+name = "component/sanitizer"
+runs = "features"
+where = "test/component/sanitizer"
+touched_by = ["test/component/sanitizer"]
