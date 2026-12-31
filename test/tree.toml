@@ -93,6 +93,17 @@ touched_by = [
     "test/CMakeLists.txt",
 ]
 
+[[group]]
+name = "unit/unittest/results"
+runs = "ctest"
+where = "."
+filter = "^results_land_in_the_folder$"
+touched_by = [
+    "src/unittestmain.cpp",
+    "src/unittestrun.cpp",
+    "test/check_results.cmake",
+]
+
 # The groups of the component scenarios. Each claims the files its scenarios read under test/component and no source: a
 # source is for the unit groups to claim, so that one they miss is seen as missed.
 
